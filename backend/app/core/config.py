@@ -24,7 +24,15 @@ class Settings(BaseSettings):
     # External Services
     OSRM_BASE_URL: str = "https://router.project-osrm.org"
     OPEN_METEO_URL: str = "https://api.open-meteo.com/v1/forecast"
-    CORS_ORIGINS: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:4173"]
+
+    # CORS / Frontend Origins
+    FRONTEND_URL: str = ""
+    CORS_ORIGINS: list[str] | str = [
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "http://localhost:4173",
+    ]
+    CORS_ORIGIN_REGEX: str = r"^https://[a-zA-Z0-9-]+\.vercel\.app$"
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
@@ -43,6 +51,20 @@ class Settings(BaseSettings):
     @property
     def is_supabase_db(self) -> bool:
         return self.effective_database_url.startswith("postgresql+asyncpg://")
+
+    @property
+    def allowed_origins(self) -> list[str]:
+        origins: list[str] = []
+        if isinstance(self.CORS_ORIGINS, str):
+            origins.extend(o.strip().rstrip("/") for o in self.CORS_ORIGINS.split(",") if o.strip())
+        else:
+            origins.extend(o.strip().rstrip("/") for o in self.CORS_ORIGINS if o.strip())
+
+        if self.FRONTEND_URL.strip():
+            fe = self.FRONTEND_URL.strip().rstrip("/")
+            if fe not in origins:
+                origins.append(fe)
+        return origins
 
 
 settings = Settings()

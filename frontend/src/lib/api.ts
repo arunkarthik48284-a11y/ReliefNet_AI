@@ -11,7 +11,8 @@ import type {
   Vehicle,
 } from "@/types";
 
-const BASE = "/api/v1";
+const rawApiUrl = (import.meta.env.VITE_API_URL as string | undefined)?.trim().replace(/\/+$/, "");
+const BASE = rawApiUrl ? `${rawApiUrl}/api/v1` : "/api/v1";
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${BASE}${path}`, {

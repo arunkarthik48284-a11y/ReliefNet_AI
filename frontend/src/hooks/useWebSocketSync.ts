@@ -1,6 +1,22 @@
 import { useEffect } from "react";
 import { useCommandStore } from "@/store/useCommandStore";
 
+function resolveWebSocketUrl(): string {
+  const envWs = (import.meta.env.VITE_WS_URL as string | undefined)?.trim().replace(/\/+$/, "");
+  if (envWs) {
+    return envWs.endsWith("/ws/live") ? envWs : `${envWs}/ws/live`;
+  }
+
+  const envApi = (import.meta.env.VITE_API_URL as string | undefined)?.trim().replace(/\/+$/, "");
+  if (envApi) {
+    const wsBase = envApi.replace(/^https:\/\//i, "wss://").replace(/^http:\/\//i, "ws://");
+    return `${wsBase}/ws/live`;
+  }
+
+  const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
+  return `${proto}//${window.location.host}/ws/live`;
+}
+
 export function useWebSocketSync() {
   const refreshAll = useCommandStore((s) => s.refreshAll);
   const setWsConnected = useCommandStore((s) => s.setWsConnected);
@@ -16,8 +32,7 @@ export function useWebSocketSync() {
 
     const connect = () => {
       if (disposed) return;
-      const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
-      const wsUrl = `${proto}//${window.location.host}/ws/live`;
+      const wsUrl = resolveWebSocketUrl();
       ws = new WebSocket(wsUrl);
 
       ws.onopen = () => {
