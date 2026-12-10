@@ -1,12 +1,64 @@
-import asyncio
 import pytest
 from httpx import ASGITransport, AsyncClient
+from sqlalchemy.engine import make_url
+from app.core.config import normalize_database_url
 from app.core.database import AsyncSessionLocal, init_db
 from app.main import app
 from app.services.routing_service import compute_safe_route
 from app.services.seed_service import reset_database_to_seed
 from app.services.simulation_engine import simulation_manager
 from app.services.weather_service import make_circle_polygon
+
+
+def test_database_url_normalization_and_secret_safe_validation():
+    # Quoted URL + postgres:// scheme
+    quoted = normalize_database_url('"postgres://postgres.demo:secret123@aws-0-ap-southeast-2.pooler.supabase.com:6543/postgres"')
+    assert quoted == "postgresql+asyncpg://postgres.demo:secret123@aws-0-ap-southeast-2.pooler.supabase.com:6543/postgres"
+    assert make_url(quoted).host == "aws-0-ap-southeast-2.pooler.supabase.com"
+
+    # Accidental KEY= prefix pasted into Render dashboard
+    prefixed = normalize_database_url("SUPABASE_DB_URL=postgresql://postgres.demo:secret123@aws-0-ap-southeast-2.pooler.supabase.com:6543/postgres")
+    assert prefixed == "postgresql+asyncpg://postgres.demo:secret123@aws-0-ap-southeast-2.pooler.supabase.com:6543/postgres"
+
+    # Unencoded special characters in password (@, $, %, (, ), [, ]) + sslmode=require
+    raw_pw = normalize_database_url("postgresql://postgres.demo:myPass@$%(([12]@aws-0-ap-southeast-2.pooler.supabase.com:6543/postgres?sslmode=require")
+    parsed_raw = make_url(raw_pw)
+    assert parsed_raw.host == "aws-0-ap-southeast-2.pooler.supabase.com"
+    assert "sslmode" not in raw_pw
+    assert "%40%24%25%28%28%5B12%5D" in raw_pw
+
+    # Standalone raw % in password
+    raw_pct = normalize_database_url("postgresql://postgres.demo:pass%word@aws-0-ap-southeast-2.pooler.supabase.com:6543/postgres")
+    assert "pass%25word" in raw_pct
+
+    # Empty string falls back to local SQLite
+    assert normalize_database_url("") == "sqlite+aiosqlite:///./reliefnet.db"
+
+    # Mixed valid %XX escapes and raw special characters (no double-encoding of %40)
+    mixed_pw = normalize_database_url("postgresql://postgres.demo:pass%40word@@aws-0-ap-southeast-2.pooler.supabase.com:6543/postgres")
+    assert "pass%40word%40" in mixed_pw
+    assert "%2540" not in mixed_pw
+    assert make_url(mixed_pw).host == "aws-0-ap-southeast-2.pooler.supabase.com"
+
+    mixed_complex = normalize_database_url("postgresql://postgres.demo:pass%40%word[1]$@aws-0-ap-southeast-2.pooler.supabase.com:6543/postgres")
+    assert "pass%40%25word%5B1%5D%24" in mixed_complex
+    assert "%2540" not in mixed_complex
+    assert make_url(mixed_complex).host == "aws-0-ap-southeast-2.pooler.supabase.com"
+
+    # Already URL-encoded password must not be double-encoded
+    already_encoded = normalize_database_url("postgresql+asyncpg://postgres.demo:myPass%40%24%25%28%28@aws-0-ap-southeast-2.pooler.supabase.com:6543/postgres")
+    assert "%2540" not in already_encoded
+    assert "myPass%40%24%25%28%28" in already_encoded
+
+    # Invalid URL raises ValueError without revealing password
+    secret_pw = "SuperSecretToken999"
+    with pytest.raises(ValueError) as exc_info:
+        normalize_database_url(f"not-a-valid-scheme://user:{secret_pw}@host:6543/postgres")
+    assert secret_pw not in str(exc_info.value)
+
+    # Placeholder password raises ValueError
+    with pytest.raises(ValueError):
+        normalize_database_url("postgresql://postgres.demo:YOUR_DB_PASSWORD@aws-0-ap-southeast-2.pooler.supabase.com:6543/postgres")
 
 
 @pytest.mark.asyncio
