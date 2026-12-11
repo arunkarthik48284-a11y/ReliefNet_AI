@@ -71,7 +71,11 @@ export function EmergencyMapCanvas({
   );
 
   return (
-    <div className={`relative w-full ${heightClass} rounded-xl overflow-hidden border border-slate-800 bg-[#090E1A]`}>
+    <div
+      role="region"
+      aria-label="Interactive emergency operations map"
+      className={`relative w-full ${heightClass} rounded-xl overflow-hidden border border-slate-800 bg-[#090E1A]`}
+    >
       <MapContainer center={center} zoom={11} className="h-full w-full" scrollWheelZoom>
         <TileLayer
           attribution='&copy; <a href="https://carto.com/">CARTO</a>'

@@ -27,34 +27,36 @@ export function LiveMapPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-lg font-bold text-white">Live Emergency Operations Map</h1>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-slate-300">
             Real-time disaster zones, supplier depots, relief shelters, moving fleet & hazard-avoiding OSRM routes
           </p>
         </div>
 
         {/* Frosted Layer Controls */}
-        <div className="glass-panel flex flex-wrap items-center gap-2 rounded-xl px-3.5 py-2 text-xs">
-          <Layers className="h-4 w-4 text-cyan-400 mr-1" />
+        <fieldset className="glass-panel flex flex-wrap items-center gap-2 rounded-xl px-3.5 py-2 text-xs">
+          <legend className="sr-only">Map layer toggles</legend>
+          <Layers className="h-4 w-4 text-cyan-400 mr-1" aria-hidden="true" />
           {(
             [
-              ["hazards", "Hazards & Flood Zones", "text-red-400"],
-              ["routes", "Safe Routes", "text-cyan-400"],
-              ["vehicles", "Vehicles", "text-emerald-400"],
-              ["suppliers", "Suppliers", "text-cyan-300"],
-              ["shelters", "Shelters", "text-amber-400"],
+              ["hazards", "Hazards & Flood Zones", "text-red-300"],
+              ["routes", "Safe Routes", "text-cyan-300"],
+              ["vehicles", "Vehicles", "text-emerald-300"],
+              ["suppliers", "Suppliers", "text-cyan-200"],
+              ["shelters", "Shelters", "text-amber-300"],
             ] as const
           ).map(([key, label, color]) => (
-            <label key={key} className="flex items-center gap-1.5 cursor-pointer px-1.5">
+            <label key={key} htmlFor={`layer-${key}`} className="flex items-center gap-1.5 cursor-pointer px-1.5">
               <input
+                id={`layer-${key}`}
                 type="checkbox"
                 checked={layers[key]}
                 onChange={() => toggleLayer(key)}
-                className="accent-cyan-500"
+                className="accent-cyan-400"
               />
               <span className={color}>{label}</span>
             </label>
           ))}
-        </div>
+        </fieldset>
       </div>
 
       {/* Main Map Viewport + Frosted HUD Overlays */}
@@ -67,32 +69,44 @@ export function LiveMapPage() {
         />
 
         {/* Glass Color Legend Overlay */}
-        <div className="glass-panel absolute bottom-4 left-4 z-[900] rounded-xl p-3.5 text-[11px] space-y-1.5">
+        <aside
+          aria-label="Map marker legend"
+          className="glass-panel absolute bottom-4 left-4 z-[900] rounded-xl p-3.5 text-[11px] space-y-1.5"
+        >
           <div className="font-semibold text-white mb-1">Tactical Legend</div>
-          <div className="flex items-center gap-2">
-            <span className="h-2.5 w-2.5 rounded-full bg-red-500 shadow-[0_0_8px_#EF4444]" /> Flooded / Hazard Polygon & Epicenter
+          <div className="flex items-center gap-2 text-slate-200">
+            <span className="h-2.5 w-2.5 rounded-full bg-red-500 shadow-[0_0_8px_#EF4444]" aria-hidden="true" /> Flooded / Hazard Polygon &amp; Epicenter
           </div>
-          <div className="flex items-center gap-2">
-            <span className="h-2.5 w-2.5 rounded-full bg-cyan-400 shadow-[0_0_8px_#22D3EE]" /> Safe Supplier Depot (S) & Safe Route
+          <div className="flex items-center gap-2 text-slate-200">
+            <span className="h-2.5 w-2.5 rounded-full bg-cyan-400 shadow-[0_0_8px_#22D3EE]" aria-hidden="true" /> Safe Supplier Depot (S) &amp; Safe Route
           </div>
-          <div className="flex items-center gap-2">
-            <span className="h-2.5 w-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_#F59E0B]" /> Emergency Shelter (H)
+          <div className="flex items-center gap-2 text-slate-200">
+            <span className="h-2.5 w-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_#F59E0B]" aria-hidden="true" /> Emergency Shelter (H)
           </div>
-          <div className="flex items-center gap-2">
-            <span className="h-2.5 w-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#10B981]" /> Vehicle In Transit (T) / Available (V)
+          <div className="flex items-center gap-2 text-slate-200">
+            <span className="h-2.5 w-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#10B981]" aria-hidden="true" /> Vehicle In Transit (T) / Available (V)
           </div>
-          <div className="flex items-center gap-2">
-            <span className="w-4 border-t-2 border-dashed border-red-500" /> Blocked Corridor Avoided
+          <div className="flex items-center gap-2 text-slate-200">
+            <span className="w-4 border-t-2 border-dashed border-red-500" aria-hidden="true" /> Blocked Corridor Avoided
           </div>
-        </div>
+        </aside>
 
         {/* Frosted Entity Inspector Drawer */}
         {selected && (
-          <Card className="glass-panel absolute top-4 right-4 z-[950] w-80 p-4 space-y-3">
+          <Card
+            role="region"
+            aria-label="Selected map entity details"
+            className="glass-panel absolute top-4 right-4 z-[950] w-80 p-4 space-y-3"
+          >
             <div className="flex items-center justify-between border-b border-white/10 pb-2">
               <Badge tone="cyan">{selected.kind.toUpperCase()}</Badge>
-              <button onClick={() => setSelected(null)} className="text-slate-400 hover:text-white">
-                <X className="h-4 w-4" />
+              <button
+                type="button"
+                aria-label="Close entity details"
+                onClick={() => setSelected(null)}
+                className="rounded p-1 text-slate-300 hover:bg-white/10 hover:text-white"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
             <div className="space-y-2 text-xs">
@@ -101,7 +115,7 @@ export function LiveMapPage() {
                   selected.data.name || selected.data.title || selected.data.callsign || "Active Safe Route"
                 )}
               </div>
-              <pre className="max-h-60 overflow-auto rounded-xl bg-[#060A14]/90 p-2.5 font-mono text-[11px] text-slate-300 border border-white/10">
+              <pre className="max-h-60 overflow-auto rounded-xl bg-[#060A14]/90 p-2.5 font-mono text-[11px] text-slate-200 border border-white/10">
                 {JSON.stringify(
                   Object.fromEntries(
                     Object.entries(selected.data).filter(

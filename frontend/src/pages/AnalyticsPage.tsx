@@ -23,7 +23,7 @@ export function AnalyticsPage() {
   const [data, setData] = useState<AnalyticsOverview | null>(null);
 
   useEffect(() => {
-    api.getAnalyticsOverview().then(setData);
+    api.getAnalyticsOverview().then(setData).catch(() => {});
   }, [orders.length]);
 
   const exportCsv = () => {
@@ -52,50 +52,54 @@ export function AnalyticsPage() {
   };
 
   if (!data) {
-    return <div className="text-xs text-slate-400">Loading emergency analytics...</div>;
+    return (
+      <div role="status" className="text-xs text-slate-300">
+        Loading emergency analytics...
+      </div>
+    );
   }
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-lg font-bold text-white">Analytics & Incident Reports</h1>
-          <p className="text-xs text-slate-400">
-            Supply chain throughput, delivery SLA performance, supplier contribution & fleet utilization
+          <h1 className="text-lg font-bold text-white">Analytics &amp; Incident Reports</h1>
+          <p className="text-xs text-slate-300">
+            Supply chain throughput, delivery SLA performance, supplier contribution &amp; fleet utilization
           </p>
         </div>
         <Button variant="outline" onClick={exportCsv}>
-          <Download className="h-4 w-4" /> Export CSV Report
+          <Download className="h-4 w-4" aria-hidden="true" /> Export CSV Report
         </Button>
       </div>
 
       {/* KPI Summary */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <section aria-label="Performance metrics" className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <Card className="p-4">
-          <div className="text-xs text-slate-400">Total Supplies Distributed</div>
-          <div className="mt-2 text-2xl font-bold font-mono text-cyan-400">
+          <div className="text-xs text-slate-300">Total Supplies Distributed</div>
+          <div className="mt-2 text-2xl font-bold font-mono text-cyan-300">
             {data.summary.total_supplies_distributed.toLocaleString()}
           </div>
         </Card>
         <Card className="p-4">
-          <div className="text-xs text-slate-400">Successful Deliveries</div>
-          <div className="mt-2 text-2xl font-bold font-mono text-emerald-400">
+          <div className="text-xs text-slate-300">Successful Deliveries</div>
+          <div className="mt-2 text-2xl font-bold font-mono text-emerald-300">
             {data.summary.successful_deliveries}/{data.summary.total_orders} ({data.summary.success_rate_pct}%)
           </div>
         </Card>
         <Card className="p-4">
-          <div className="text-xs text-slate-400">Avg Delivery Time</div>
+          <div className="text-xs text-slate-300">Avg Delivery Time</div>
           <div className="mt-2 text-2xl font-bold font-mono text-white">
             {data.summary.avg_delivery_time_min} min
           </div>
         </Card>
         <Card className="p-4">
-          <div className="text-xs text-slate-400">Active Fleet Utilization</div>
-          <div className="mt-2 text-2xl font-bold font-mono text-blue-400">
+          <div className="text-xs text-slate-300">Active Fleet Utilization</div>
+          <div className="mt-2 text-2xl font-bold font-mono text-blue-300">
             {data.summary.vehicle_utilization_pct}%
           </div>
         </Card>
-      </div>
+      </section>
 
       {/* Charts */}
       <div className="grid lg:grid-cols-2 gap-6">
@@ -103,11 +107,11 @@ export function AnalyticsPage() {
           <CardHeader>
             <h2 className="text-sm font-semibold text-white">Supplies Distributed by Category</h2>
           </CardHeader>
-          <CardContent className="h-72">
+          <CardContent className="h-72" role="region" aria-label="Supplies distributed by category chart">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data.supplies_by_category}>
-                <XAxis dataKey="category" stroke="#64748B" fontSize={11} />
-                <YAxis stroke="#64748B" fontSize={11} />
+                <XAxis dataKey="category" stroke="#94A3B8" fontSize={11} />
+                <YAxis stroke="#94A3B8" fontSize={11} />
                 <Tooltip contentStyle={{ backgroundColor: "#111827", borderColor: "#1F2937", fontSize: "12px" }} />
                 <Bar dataKey="units" fill="#06B6D4" radius={[4, 4, 0, 0]} />
               </BarChart>
@@ -119,7 +123,7 @@ export function AnalyticsPage() {
           <CardHeader>
             <h2 className="text-sm font-semibold text-white">Supplier Contribution Share</h2>
           </CardHeader>
-          <CardContent className="h-72">
+          <CardContent className="h-72" role="region" aria-label="Supplier contribution share chart">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
@@ -150,15 +154,16 @@ export function AnalyticsPage() {
         </CardHeader>
         <CardContent className="p-0 overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-800 bg-[#0D1526] text-slate-400">
+            <caption className="sr-only">Emergency-wise relief coordination summary</caption>
+            <thead className="border-b border-slate-800 bg-[#0D1526] text-slate-300">
               <tr>
-                <th className="px-5 py-3 font-medium">Emergency Incident</th>
-                <th className="px-4 py-3 font-medium">Type</th>
-                <th className="px-4 py-3 font-medium">Severity</th>
-                <th className="px-4 py-3 font-medium">Orders</th>
-                <th className="px-4 py-3 font-medium">Units Allocated</th>
-                <th className="px-4 py-3 font-medium">Hazards Avoided</th>
-                <th className="px-5 py-3 font-medium">Status</th>
+                <th scope="col" className="px-5 py-3 font-medium">Emergency Incident</th>
+                <th scope="col" className="px-4 py-3 font-medium">Type</th>
+                <th scope="col" className="px-4 py-3 font-medium">Severity</th>
+                <th scope="col" className="px-4 py-3 font-medium">Orders</th>
+                <th scope="col" className="px-4 py-3 font-medium">Units Allocated</th>
+                <th scope="col" className="px-4 py-3 font-medium">Hazards Avoided</th>
+                <th scope="col" className="px-5 py-3 font-medium">Status</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/70">
@@ -172,8 +177,8 @@ export function AnalyticsPage() {
                   <td className="px-4 py-3 font-mono">
                     {rep.delivered_count}/{rep.orders_count}
                   </td>
-                  <td className="px-4 py-3 font-mono text-cyan-300">{rep.units_allocated.toLocaleString()}</td>
-                  <td className="px-4 py-3 font-mono text-emerald-400">{rep.hazards_avoided}</td>
+                  <td className="px-4 py-3 font-mono text-cyan-200">{rep.units_allocated.toLocaleString()}</td>
+                  <td className="px-4 py-3 font-mono text-emerald-300">{rep.hazards_avoided}</td>
                   <td className="px-5 py-3">
                     <Badge tone={rep.status === "ACTIVE" ? "red" : "green"}>{rep.status}</Badge>
                   </td>

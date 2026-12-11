@@ -34,7 +34,6 @@ export function FleetPage() {
     });
   };
 
-  // Merge live WebSocket coordinates into fetched directory
   const merged = vehicles.map((v) => {
     const live = mapVehicles.find((mv) => mv.id === v.id);
     return live
@@ -52,17 +51,18 @@ export function FleetPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-lg font-bold text-white">Fleet & Driver Operations</h1>
-          <p className="text-xs text-slate-400">
+          <h1 className="text-lg font-bold text-white">Fleet &amp; Driver Operations</h1>
+          <p className="text-xs text-slate-300">
             Live vehicle availability, payload capacities, simulated drivers, and active dispatch assignments
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div role="group" aria-label="Filter vehicles by status" className="flex flex-wrap items-center gap-2">
           {["ALL", "AVAILABLE", "IN_TRANSIT", "MAINTENANCE"].map((st) => (
             <Button
               key={st}
               size="sm"
+              aria-pressed={statusFilter === st}
               variant={statusFilter === st ? "primary" : "outline"}
               onClick={() => setStatusFilter(st)}
             >
@@ -77,12 +77,12 @@ export function FleetPage() {
           <Card key={v.id} className="p-5 space-y-4">
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-500/15 border border-blue-500/30 text-blue-400">
-                  <Truck className="h-5 w-5" />
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-500/15 border border-blue-500/30 text-blue-300">
+                  <Truck className="h-5 w-5" aria-hidden="true" />
                 </div>
                 <div>
-                  <div className="font-mono text-sm font-bold text-white">{v.callsign}</div>
-                  <div className="text-xs text-slate-400">{v.vehicle_type.replace("_", " ")}</div>
+                  <h2 className="font-mono text-sm font-bold text-white">{v.callsign}</h2>
+                  <div className="text-xs text-slate-300">{v.vehicle_type.replace("_", " ")}</div>
                 </div>
               </div>
               <Badge
@@ -100,36 +100,36 @@ export function FleetPage() {
 
             <div className="grid grid-cols-2 gap-3 rounded-lg border border-slate-800 bg-[#090E1A] p-3 text-xs">
               <div>
-                <div className="text-slate-500">Payload Cap</div>
-                <div className="font-mono font-semibold text-slate-200">{v.capacity_kg.toLocaleString()} kg</div>
+                <div className="text-slate-400">Payload Cap</div>
+                <div className="font-mono font-semibold text-slate-100">{v.capacity_kg.toLocaleString()} kg</div>
               </div>
               <div>
-                <div className="text-slate-500">Fuel / Speed</div>
-                <div className="font-mono font-semibold text-slate-200 flex items-center gap-1.5">
-                  <Fuel className="h-3.5 w-3.5 text-cyan-400" /> {v.fuel_pct}% • {v.speed_kmh} km/h
+                <div className="text-slate-400">Fuel / Speed</div>
+                <div className="font-mono font-semibold text-slate-100 flex items-center gap-1.5">
+                  <Fuel className="h-3.5 w-3.5 text-cyan-400" aria-hidden="true" /> {v.fuel_pct}% • {v.speed_kmh} km/h
                 </div>
               </div>
               <div className="col-span-2">
-                <div className="text-slate-500">Live Coordinates</div>
-                <div className="font-mono text-[11px] text-cyan-300 flex items-center gap-1">
-                  <MapPin className="h-3 w-3" /> {v.current_lat.toFixed(4)}, {v.current_lng.toFixed(4)}
+                <div className="text-slate-400">Live Coordinates</div>
+                <div className="font-mono text-[11px] text-cyan-200 flex items-center gap-1">
+                  <MapPin className="h-3 w-3" aria-hidden="true" /> {v.current_lat.toFixed(4)}, {v.current_lng.toFixed(4)}
                 </div>
               </div>
             </div>
 
             {v.driver && (
-              <div className="flex items-center justify-between text-xs text-slate-300">
+              <div className="flex items-center justify-between text-xs text-slate-200">
                 <span className="flex items-center gap-1.5">
-                  <User className="h-3.5 w-3.5 text-slate-400" /> {v.driver.name} ({v.driver.experience_years}y)
+                  <User className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" /> {v.driver.name} ({v.driver.experience_years}y)
                 </span>
-                <span className="flex items-center gap-1 font-mono text-slate-400">
-                  <Phone className="h-3 w-3" /> {v.driver.phone}
+                <span className="flex items-center gap-1 font-mono text-slate-300">
+                  <Phone className="h-3 w-3" aria-hidden="true" /> {v.driver.phone}
                 </span>
               </div>
             )}
 
             {v.assigned_order_code && (
-              <div className="rounded-md bg-emerald-500/10 border border-emerald-500/25 px-3 py-2 text-xs text-emerald-300">
+              <div className="rounded-md bg-emerald-500/10 border border-emerald-500/30 px-3 py-2 text-xs text-emerald-200">
                 Active Delivery: <strong className="font-mono">{v.assigned_order_code}</strong> → {v.assigned_destination}
               </div>
             )}
@@ -141,7 +141,7 @@ export function FleetPage() {
                 disabled={v.status === "IN_TRANSIT"}
                 onClick={() => toggleMaintenance(v)}
               >
-                <Wrench className="h-3.5 w-3.5" />
+                <Wrench className="h-3.5 w-3.5" aria-hidden="true" />
                 {v.status === "MAINTENANCE" ? "Mark Available" : "Set Maintenance"}
               </Button>
             </div>

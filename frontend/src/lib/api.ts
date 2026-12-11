@@ -14,6 +14,10 @@ import type {
 const rawApiUrl = (import.meta.env.VITE_API_URL as string | undefined)?.trim().replace(/\/+$/, "");
 const BASE = rawApiUrl ? `${rawApiUrl}/api/v1` : "/api/v1";
 
+export function isProductionBackendMissing(): boolean {
+  return !import.meta.env.DEV && !rawApiUrl;
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${BASE}${path}`, {
     headers: { "Content-Type": "application/json", ...(init?.headers || {}) },

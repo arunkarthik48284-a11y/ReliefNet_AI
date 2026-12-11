@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useCommandStore } from "@/store/useCommandStore";
 
-function resolveWebSocketUrl(): string {
+export function resolveWebSocketUrl(): string {
   const envWs = (import.meta.env.VITE_WS_URL as string | undefined)?.trim().replace(/\/+$/, "");
   if (envWs) {
     return envWs.endsWith("/ws/live") ? envWs : `${envWs}/ws/live`;

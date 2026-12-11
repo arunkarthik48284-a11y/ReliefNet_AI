@@ -26,7 +26,6 @@ export function AgentCenterPage() {
   const [running, setRunning] = useState(false);
   const [pulseIdx, setPulseIdx] = useState<number>(0);
 
-  // Subtle ambient automation pulse across nodes when idle, or tracks live PROCESSING node
   useEffect(() => {
     const procIdx = GRAPH_NODES.findIndex(
       (n) => agents.find((a) => a.agent_key === n.key)?.status === "PROCESSING"
@@ -81,12 +80,12 @@ export function AgentCenterPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-lg font-bold text-white">AI Agent Command Center</h1>
-          <p className="text-xs text-slate-400">
-            Interactive LangGraph automation graph • Gemini API reasoning + deterministic geospatial & inventory tools
+          <p className="text-xs text-slate-300">
+            Interactive LangGraph automation graph • Gemini API reasoning + deterministic geospatial &amp; inventory tools
           </p>
         </div>
         <Button onClick={handleManualRun} disabled={running || !targetEmergencyId} className="animate-shimmer">
-          <Play className="h-4 w-4" />
+          <Play className="h-4 w-4" aria-hidden="true" />
           {running ? "Executing 6-Agent Graph..." : "Run Coordination Cycle"}
         </Button>
       </div>
@@ -95,17 +94,20 @@ export function AgentCenterPage() {
       <Card>
         <CardHeader>
           <div className="flex items-center gap-2">
-            <Cpu className="h-4 w-4 text-cyan-400" />
+            <Cpu className="h-4 w-4 text-cyan-400" aria-hidden="true" />
             <h2 className="text-sm font-semibold text-white">Live LangGraph Automation Canvas</h2>
           </div>
           <Badge tone="cyan">
-            <Sparkles className="h-3 w-3" /> Shared ReliefGraphState
+            <Sparkles className="h-3 w-3" aria-hidden="true" /> Shared ReliefGraphState
           </Badge>
         </CardHeader>
-        <CardContent className="bg-[#060A14]/90 bg-tech-grid p-4 overflow-x-auto">
+        <CardContent
+          role="region"
+          aria-label="6-Agent LangGraph execution topology"
+          className="bg-[#060A14]/90 bg-tech-grid p-4 overflow-x-auto"
+        >
           <div className="min-w-[880px] relative h-[215px]">
-            {/* Curved Bezier Connectors with Flowing Signal Dashes */}
-            <svg viewBox="0 0 1040 200" className="absolute inset-0 w-full h-full pointer-events-none">
+            <svg viewBox="0 0 1040 200" className="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
               <defs>
                 <filter id="nodeEdgeGlow" x="-20%" y="-20%" width="140%" height="140%">
                   <feGaussianBlur stdDeviation="3" result="blur" />
@@ -144,7 +146,6 @@ export function AgentCenterPage() {
               })}
             </svg>
 
-            {/* Glossy Positioned Automation Nodes */}
             {GRAPH_NODES.map((node, idx) => {
               const live = agents.find((a) => a.agent_key === node.key);
               const isProc = live?.status === "PROCESSING";
@@ -157,12 +158,13 @@ export function AgentCenterPage() {
                     "absolute w-[155px] rounded-xl p-3 transition-all duration-300 backdrop-blur-xl",
                     isHighlighted
                       ? "glass-panel border-cyan-400/60 animate-node-active scale-[1.03]"
-                      : "glass-card border-white/10 opacity-90"
+                      : "glass-card border-white/10 opacity-95"
                   )}
                 >
                   <div className="flex items-center justify-between gap-1.5">
                     <span className="text-xs font-semibold text-white truncate">{node.short}</span>
                     <span
+                      aria-hidden="true"
                       className={cn(
                         "h-2.5 w-2.5 rounded-full shrink-0",
                         isProc
@@ -171,15 +173,15 @@ export function AgentCenterPage() {
                           ? "bg-cyan-400 shadow-[0_0_8px_#22D3EE]"
                           : live?.status === "ACTIVE"
                           ? "bg-emerald-400"
-                          : "bg-slate-600"
+                          : "bg-slate-500"
                       )}
                     />
                   </div>
                   <div className="mt-1.5 flex items-center justify-between text-[10px] font-mono">
-                    <span className={isHighlighted ? "text-cyan-300" : "text-slate-400"}>
+                    <span className={isHighlighted ? "text-cyan-200" : "text-slate-300"}>
                       {live?.status || "IDLE"}
                     </span>
-                    <span className="text-slate-500">#{live?.tasks_completed ?? 0}</span>
+                    <span className="text-slate-400">#{live?.tasks_completed ?? 0}</span>
                   </div>
                 </div>
               );
@@ -189,7 +191,7 @@ export function AgentCenterPage() {
       </Card>
 
       {/* 6 Specialized Agent Cards */}
-      <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
+      <section aria-label="Agent roster cards" className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
         {agents.map((ag) => (
           <Card
             key={ag.id}
@@ -202,72 +204,85 @@ export function AgentCenterPage() {
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-cyan-500/15 border border-cyan-400/25">
-                    <Bot className="h-4 w-4 text-cyan-400" />
+                    <Bot className="h-4 w-4 text-cyan-300" aria-hidden="true" />
                   </div>
-                  <span className="text-sm font-semibold text-white">{ag.display_name}</span>
+                  <h2 className="text-sm font-semibold text-white">{ag.display_name}</h2>
                 </div>
                 <Badge tone={statusTone(ag.status)}>{ag.status}</Badge>
               </div>
-              <p className="text-xs text-slate-400 leading-relaxed">{ag.role_description}</p>
+              <p className="text-xs text-slate-300 leading-relaxed">{ag.role_description}</p>
             </div>
-            <div className="mt-4 pt-3 border-t border-white/[0.07] space-y-1.5 text-xs">
-              <div className="text-slate-300 truncate">
-                <span className="text-slate-500">Task:</span> {ag.current_task}
+            <div className="mt-4 pt-3 border-t border-white/[0.08] space-y-1.5 text-xs">
+              <div className="text-slate-200 truncate">
+                <span className="text-slate-400">Task:</span> {ag.current_task}
               </div>
-              <div className="flex items-center justify-between font-mono text-[11px] text-slate-500">
+              <div className="flex items-center justify-between font-mono text-[11px] text-slate-400">
                 <span>Tasks Completed: {ag.tasks_completed}</span>
                 <span>{formatTimeAgo(ag.last_active_at)}</span>
               </div>
             </div>
           </Card>
         ))}
-      </div>
+      </section>
 
       {/* Inter-Agent Communication & Execution Logs */}
       <Card>
         <CardHeader className="flex-wrap gap-3">
           <div className="flex items-center gap-2">
-            <Terminal className="h-4 w-4 text-cyan-400" />
-            <div className="flex rounded-xl border border-white/10 bg-[#060A14] p-0.5 text-xs">
+            <Terminal className="h-4 w-4 text-cyan-400" aria-hidden="true" />
+            <div role="tablist" aria-label="Agent log views" className="flex rounded-xl border border-white/15 bg-[#060A14] p-0.5 text-xs">
               <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "comms"}
                 onClick={() => setActiveTab("comms")}
                 className={cn(
                   "px-3 py-1.5 rounded-lg font-medium transition-colors",
-                  activeTab === "comms" ? "bg-cyan-500/20 text-cyan-300" : "text-slate-400"
+                  activeTab === "comms" ? "bg-cyan-500/25 text-cyan-200" : "text-slate-300 hover:text-white"
                 )}
               >
                 Agent-to-Agent Communication
               </button>
               <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "logs"}
                 onClick={() => setActiveTab("logs")}
                 className={cn(
                   "px-3 py-1.5 rounded-lg font-medium transition-colors",
-                  activeTab === "logs" ? "bg-cyan-500/20 text-cyan-300" : "text-slate-400"
+                  activeTab === "logs" ? "bg-cyan-500/25 text-cyan-200" : "text-slate-300 hover:text-white"
                 )}
               >
-                Execution & Tool Logs
+                Execution &amp; Tool Logs
               </button>
             </div>
           </div>
 
-          <select
-            value={agentFilter}
-            onChange={(e) => setAgentFilter(e.target.value)}
-            className="h-8 rounded-lg border border-white/15 bg-slate-900/90 px-3 text-xs text-slate-200"
-          >
-            <option value="ALL">All Agents</option>
-            {agents.map((a) => (
-              <option key={a.agent_key} value={a.agent_key}>
-                {a.display_name}
-              </option>
-            ))}
-          </select>
+          <div>
+            <label htmlFor="agent-log-filter" className="sr-only">
+              Filter logs by agent
+            </label>
+            <select
+              id="agent-log-filter"
+              aria-label="Filter logs by agent"
+              value={agentFilter}
+              onChange={(e) => setAgentFilter(e.target.value)}
+              className="h-8 rounded-lg border border-white/20 bg-slate-900/95 px-3 text-xs text-slate-100"
+            >
+              <option value="ALL">All Agents</option>
+              {agents.map((a) => (
+                <option key={a.agent_key} value={a.agent_key}>
+                  {a.display_name}
+                </option>
+              ))}
+            </select>
+          </div>
         </CardHeader>
 
-        <CardContent className="max-h-[420px] overflow-y-auto divide-y divide-white/[0.06] p-0">
+        <CardContent role="tabpanel" className="max-h-[420px] overflow-y-auto divide-y divide-white/[0.06] p-0">
           {filteredLogs.length === 0 ? (
-            <div className="p-6 text-xs text-slate-400">
-              No execution logs yet. Click "Simulate Emergency" to watch agents collaborate.
+            <div className="p-6 text-xs text-slate-300">
+              No execution logs yet. Click &quot;Simulate Emergency&quot; to watch agents collaborate.
             </div>
           ) : (
             filteredLogs.map((log) => (
@@ -279,17 +294,17 @@ export function AgentCenterPage() {
                     </Badge>
                     <span className="font-semibold text-white">{log.agent_name}</span>
                     {log.target_agent && (
-                      <span className="font-mono text-cyan-400">→ {log.target_agent}</span>
+                      <span className="font-mono text-cyan-300">→ {log.target_agent}</span>
                     )}
                   </div>
-                  <div className="flex items-center gap-3 font-mono text-[11px] text-slate-500">
+                  <div className="flex items-center gap-3 font-mono text-[11px] text-slate-400">
                     <span>{log.duration_ms} ms</span>
                     <span>{formatTimeAgo(log.created_at)}</span>
                   </div>
                 </div>
-                <p className="text-slate-300">{log.summary}</p>
+                <p className="text-slate-200">{log.summary}</p>
                 {activeTab === "logs" && Object.keys(log.payload || {}).length > 0 && (
-                  <pre className="rounded-xl bg-[#060A14] border border-white/10 p-3 font-mono text-[11px] text-slate-400 overflow-x-auto">
+                  <pre className="rounded-xl bg-[#060A14] border border-white/10 p-3 font-mono text-[11px] text-slate-300 overflow-x-auto">
                     {JSON.stringify(log.payload, null, 2)}
                   </pre>
                 )}
